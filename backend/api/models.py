@@ -28,6 +28,8 @@ choices = [
 
 class Profile(models.Model):
     picture = models.ImageField(null=True, blank=True)
+    first_name = models.CharField(null=True, blank=True)
+    last_name = models.CharField(null=True, blank=True)
     display_name = models.CharField(max_length=50)
     bio = models.TextField(max_length=200, null=True, blank=True)
     age = models.PositiveIntegerField(null=True, blank=True)
@@ -42,10 +44,16 @@ class Like(models.Model):
     post = models.ForeignKey(Post, on_delete=models.CASCADE)
     created_at = models.DateTimeField(auto_now_add=True)
 
+    class Meta:
+        unique_together = ["user", "post"]
+
     def __str__(self):
         return f"{self.user} likes the post."
 
 class Follow(models.Model):
-    follower = models.ForeignKey(User, on_delete=models.CASCADE)
-    following = models.ForeignKey(User, on_delete=models.CASCADE)
+    follower = models.ForeignKey(User, on_delete=models.CASCADE, related_name="following")
+    following = models.ForeignKey(User, on_delete=models.CASCADE, related_name="followers")
     created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        unique_together = ["follower", "following"]
